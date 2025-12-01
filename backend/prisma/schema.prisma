@@ -1,0 +1,52 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  // For local development with SQLite, use: provider = "sqlite"
+  // For production with PostgreSQL, use: provider = "postgresql"
+}
+
+model Admin {
+  id          String   @id @default(uuid())
+  email       String   @unique
+  passwordHash String
+  name        String
+  createdAt   DateTime @default(now())
+}
+
+model TicketType {
+  id         String   @id @default(uuid())
+  slug       String   @unique
+  title      String
+  description String
+  price      Int      // Price in paise (e.g., 20000 = ₹200)
+  maxPerSlot Int      // Maximum tickets per timeslot
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  bookings   Booking[] // Relation to bookings
+}
+
+model Booking {
+  id            String   @id @default(uuid())
+  ticketTypeId  String
+  ticketType    TicketType @relation(fields: [ticketTypeId], references: [id])
+  quantity      Int
+  date          DateTime
+  timeslot      String
+  name          String
+  email         String
+  phone         String
+  addons        String?  // JSON string for optional addons (stored as text in SQLite)
+  paymentStatus String   @default("PENDING") // PENDING, SUCCESS, FAILED
+  paymentRef    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
